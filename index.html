@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Al Rahim Motors | Management System</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- THEME VARIABLES --- */
+        :root {
+            --bg-body: #09090b; --bg-surface: #121215; --bg-card: #1c1c21;
+            --primary: #3b82f6; --accent: #eab308; --text-main: #ffffff;
+            --text-muted: #9ca3af; --border: #2e2e33; --success: #10b981;
+            --danger: #ef4444; --share: #8b5cf6; --radius: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-body); color: var(--text-main); padding-bottom: 90px; overflow-x: hidden; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .grid-responsive { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+        
+        /* HEADER */
+        header { background: rgba(9, 9, 11, 0.95); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); padding: 16px 0; }
+        .brand { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; display:flex; align-items:center; gap:10px; }
+        .brand span { color: var(--primary); }
+        .pc-nav { display: none; gap: 25px; align-items: center; }
+        .pc-nav a { color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.3s; }
+        .btn-sell-pc { background: var(--primary); color: white; padding: 10px 24px; border-radius: 50px; cursor: pointer; }
+
+        /* DASHBOARD TOOLS */
+        .tools-section { margin-top: 20px; }
+        .section-label { font-size: 14px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; display: block; }
+        .tools-scroll { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; }
+        
+        .tool-card { min-width: 100px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: 0.3s; }
+        .tool-card:hover { border-color: var(--primary); background: var(--bg-surface); transform: translateY(-3px); }
+        .tool-icon { width: 35px; height: 35px; background: rgba(59, 130, 246, 0.15); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .tool-name { font-size: 11px; font-weight: 600; color: white; text-align: center; }
+
+        /* BRANDS */
+        .brands-scroll { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 15px; scrollbar-width: none; margin-top: 10px; }
+        .brand-pill { min-width: 80px; height: 90px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: 0.3s; }
+        .brand-logo { width: 35px; height: 35px; object-fit: contain; }
+
+        /* CAR CARDS */
+        .car-card { background: var(--bg-card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); transition: 0.3s; position: relative; cursor: pointer; }
+        .card-img-box { height: 200px; width: 100%; background: #000; overflow: hidden; position: relative; }
+        .card-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .status-badge { position: absolute; top: 10px; left: 10px; padding: 5px 10px; background: rgba(0,0,0,0.7); color: white; border-radius: 6px; font-size: 10px; font-weight: bold; backdrop-filter: blur(4px); }
+        .card-content { padding: 15px; }
+        .price { font-size: 20px; font-weight: 800; color: white; }
+        .title { font-size: 15px; color: var(--text-muted); margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .time-ago { font-size: 11px; color: var(--primary); font-weight: 600; display: block; margin-bottom: 10px; }
+        .features { display: flex; gap: 10px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 12px; color: #888; }
+        
+        /* BTNS */
+        .btn-mini { width: 30px; height: 30px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        .btn-edit { background: var(--primary); } .btn-del { background: var(--danger); } .btn-print { background: var(--accent); color: black; }
+        .card-actions { position: absolute; bottom: 10px; right: 10px; display: flex; gap: 5px; }
+
+        /* MODALS */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 200; overflow-y: auto; padding: 0; justify-content: center; align-items: flex-start; }
+        .modal.active { display: flex; }
+        .modal-box { background: var(--bg-body); width: 100%; min-height: 100vh; position: relative; animation: slideUp 0.3s ease; }
+        .modal-header { padding: 20px; border-bottom: 1px solid var(--border); background: var(--bg-card); position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+        .close-btn { background: #333; border: none; color: white; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }
+        .form-content { padding: 25px; }
+        .input-group { margin-bottom: 15px; position: relative; }
+        .lbl { display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+        .inp { width: 100%; background: var(--bg-surface); border: 1px solid var(--border); padding: 14px; border-radius: 10px; color: white; font-size: 15px; color-scheme: dark; }
+        .btn-submit { width: 100%; padding: 16px; background: var(--primary); color: white; font-weight: 800; border: none; border-radius: 12px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .section-break { border-top: 1px dashed var(--border); margin: 20px 0; padding-top: 10px; color: var(--accent); font-size: 12px; font-weight: bold; }
+
+        /* RECORDS LIST */
+        .record-list { margin-top: 25px; padding-bottom: 30px; }
+        .record-card { background: var(--bg-card); padding: 16px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; position: relative; }
+        .rec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .rec-name { font-size: 16px; font-weight: 700; color: white; }
+        .rec-date { font-size: 11px; color: var(--text-muted); background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px; }
+        .phone-link { font-size: 13px; color: var(--success); display: inline-flex; align-items: center; gap: 5px; text-decoration: none; padding: 5px 8px; border-radius: 6px; background: rgba(16,185,129,0.1); margin-top: 5px; }
+        .rec-note { font-size: 13px; color: #ccc; margin: 10px 0; line-height: 1.4; border-left: 2px solid var(--accent); padding-left: 10px; }
+        .rec-actions { position: absolute; bottom: 12px; right: 12px; display: flex; gap: 8px; }
+        .btn-rec { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-surface); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .btn-rec.del { color: var(--danger); }
+        .btn-rec.edit { color: var(--primary); }
+        .btn-rec.print { color: var(--accent); }
+        
+        .upload-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 15px; display: flex; gap: 10px; overflow-x: auto; background: var(--bg-surface); }
+        .thumb-preview { min-width: 80px; height: 80px; border-radius: 8px; object-fit: cover; border:1px solid #444; }
+        
+        /* ADMIN STATS */
+        .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: var(--bg-card); padding: 15px; border-radius: 12px; border: 1px solid var(--border); text-align: center; }
+        .stat-val { font-size: 20px; font-weight: 800; color: white; }
+        .stat-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+        
+        /* SMART SUGGESTION */
+        .suggestion-box { position: absolute; top: 100%; left: 0; width: 100%; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; max-height: 150px; overflow-y: auto; z-index: 50; display: none; box-shadow: 0 10px 40px black; }
+        .sugg-item { padding: 12px; border-bottom: 1px solid #333; cursor: pointer; display: flex; justify-content: space-between; font-size: 13px; }
+
+        /* MOBILE NAV */
+        .mobile-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 75px; background: rgba(9, 9, 11, 0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 150; padding-bottom: 5px; }
+        .nav-icon { background: none; border: none; color: #666; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .nav-icon.active { color: white; }
+        .nav-fab { width: 50px; height: 50px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; margin-top: -30px; border: 5px solid var(--bg-body); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4); }
+
+        @media (min-width: 768px) { .mobile-nav { display: none; } .pc-nav { display: flex; } .modal-box { width: 600px; max-height: 90vh; border-radius: 20px; margin-top: 20px; } }
+        
+        #loader { position: fixed; inset:0; background: var(--bg-body); z-index: 999; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+        .spinner { width: 50px; height: 50px; border: 4px solid #333; border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loader"><div class="spinner"></div><h3>AL RAHIM MOTORS</h3></div>
+
+    <header>
+        <div class="container flex-between">
+            <div class="brand"><i class="fas fa-steering-wheel" style="color:var(--primary)"></i> Al Rahim</div>
+            <nav class="pc-nav">
+                <a onclick="goHome()">Home</a>
+                <a onclick="openMyAds()">My Ads</a>
+                <a onclick="adminLogin()">Admin</a>
+                <a onclick="openSell()" class="btn-sell-pc">Sell Car</a>
+            </nav>
+        </div>
+    </header>
+
+    <div id="home-view" class="container">
+        <!-- Search -->
+        <div class="input-group" style="margin-top:20px;">
+            <input type="text" id="searchInp" class="inp" placeholder="Search cars..." onkeyup="filterCars()">
+        </div>
+
+        <!-- MANAGEMENT TOOLS -->
+        <div class="tools-section">
+            <span class="section-label">Management Tools</span>
+            <div class="tools-scroll">
+                <div class="tool-card" onclick="openPurchaser()"><div class="tool-icon"><i class="fas fa-users"></i></div><span class="tool-name">Purchaser</span></div>
+                <div class="tool-card" onclick="openSeller()"><div class="tool-icon"><i class="fas fa-key"></i></div><span class="tool-name">Seller List</span></div>
+                <div class="tool-card" onclick="openLeasing()"><div class="tool-icon"><i class="fas fa-file-contract"></i></div><span class="tool-name">Leasing</span></div>
+                <div class="tool-card" onclick="openInvestor()"><div class="tool-icon"><i class="fas fa-chart-line"></i></div><span class="tool-name">Investor</span></div>
+                <div class="tool-card" onclick="openBroker()"><div class="tool-icon"><i class="fas fa-handshake"></i></div><span class="tool-name">Broker</span></div>
+                <div class="tool-card" onclick="openPending()"><div class="tool-icon"><i class="fas fa-clock"></i></div><span class="tool-name">Pending</span></div>
+                <div class="tool-card" onclick="openSold()"><div class="tool-icon"><i class="fas fa-check-circle"></i></div><span class="tool-name">Sold</span></div>
+                <div class="tool-card" onclick="openExpense()"><div class="tool-icon"><i class="fas fa-wallet"></i></div><span class="tool-name">Expenses</span></div>
+            </div>
+        </div>
+
+        <!-- BRANDS -->
+        <div class="section-label" style="margin-top:20px;">Brands</div>
+        <div class="brands-scroll">
+            <div class="brand-pill" onclick="filterByBrand('Toyota')"><img src="https://img.icons8.com/color/96/toyota.png" class="brand-logo"></div>
+            <div class="brand-pill" onclick="filterByBrand('Honda')"><img src="https://img.icons8.com/color/96/honda.png" class="brand-logo"></div>
+            <div class="brand-pill" onclick="filterByBrand('Suzuki')"><img src="https://img.icons8.com/color/96/suzuki.png" class="brand-logo"></div>
+            <div class="brand-pill" onclick="filterByBrand('Changan')"><img src="https://upload.wikimedia.org/wikipedia/commons/8/84/Changan_Automobile_logo.png" class="brand-logo"></div>
+            <div class="brand-pill" onclick="filterByBrand('Kia')"><img src="https://img.icons8.com/color/96/kia.png" class="brand-logo"></div>
+            <div class="brand-pill" onclick="filterByBrand('Hyundai')"><img src="https://img.icons8.com/color/96/hyundai.png" class="brand-logo"></div>
+            <div class="brand-pill" onclick="filterByBrand('MG')"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/MG_Motor_logo.svg/1024px-MG_Motor_logo.svg.png" class="brand-logo"></div>
+            <div class="brand-pill" onclick="filterByBrand('')"><div style="font-weight:800; color:var(--primary)">ALL</div></div>
+        </div>
+
+        <h3 style="margin: 25px 0 15px;">Latest Inventory</h3>
+        <div id="car-grid" class="grid-responsive">Loading...</div>
+    </div>
+
+    <!-- === 8 MODALS FOR TOOLS === -->
+
+    <!-- 1. PURCHASER -->
+    <div id="purchaser-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>Purchaser List</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Name</label><input type="text" id="purName" class="inp"></div>
+            <div class="input-group"><label class="lbl">Phone</label><input type="tel" id="purPhone" class="inp"></div>
+        </div>
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Visit Date</label><input type="date" id="purDate" class="inp"></div>
+            <div class="input-group"><label class="lbl">Follow-up</label><input type="date" id="purFollow" class="inp" style="border-color:var(--accent)"></div>
+        </div>
+        <div class="input-group">
+            <label class="lbl">Note (Type car name)</label>
+            <textarea id="purNote" class="inp" rows="2" onkeyup="showSuggestions(this)"></textarea>
+            <div id="suggestion-box" class="suggestion-box"></div>
+        </div>
+        <button class="btn-submit" id="btn-save-pur" onclick="savePurchaser()">Save</button>
+        <div class="record-list" id="purchaser-list"></div>
+    </div></div></div>
+
+    <!-- 2. SELLER LIST (NEW) -->
+    <div id="seller-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>Seller List</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Owner Name</label><input type="text" id="selName" class="inp"></div>
+            <div class="input-group"><label class="lbl">Phone</label><input type="tel" id="selPhone" class="inp"></div>
+        </div>
+        <div class="input-group"><label class="lbl">Car Details</label><input type="text" id="selCar" class="inp"></div>
+        <div class="input-group"><label class="lbl">Demand (PKR)</label><input type="number" id="selDemand" class="inp"></div>
+        <button class="btn-submit" id="btn-save-sel" onclick="saveSeller()">Save Record</button>
+        <div class="record-list" id="seller-list"></div>
+    </div></div></div>
+
+    <!-- 3. LEASING -->
+    <div id="leasing-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>Leasing Record</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Name</label><input type="text" id="leaseName" class="inp"></div>
+            <div class="input-group"><label class="lbl">Phone</label><input type="tel" id="leasePhone" class="inp"></div>
+        </div>
+        <div class="input-group"><label class="lbl">Car</label><input type="text" id="leaseCar" class="inp" placeholder="Name & Number"></div>
+        <div class="input-group"><label class="lbl">Note</label><textarea id="leaseNote" class="inp" rows="2"></textarea></div>
+        <button class="btn-submit" id="btn-save-lease" onclick="saveLeasing()">Save</button>
+        <div class="record-list" id="leasing-list"></div>
+    </div></div></div>
+
+    <!-- 4. INVESTOR -->
+    <div id="investor-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>Investor List</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Name</label><input type="text" id="invName" class="inp"></div>
+            <div class="input-group"><label class="lbl">Phone</label><input type="tel" id="invPhone" class="inp"></div>
+        </div>
+        <div class="input-group"><label class="lbl">Investment Car</label><input type="text" id="invCar" class="inp"></div>
+        <div class="input-group"><label class="lbl">Note</label><textarea id="invNote" class="inp" rows="2"></textarea></div>
+        <button class="btn-submit" id="btn-save-inv" onclick="saveInvestor()">Save</button>
+        <div class="record-list" id="investor-list"></div>
+    </div></div></div>
+
+    <!-- 5. BROKER -->
+    <div id="broker-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>Broker List</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Name</label><input type="text" id="broName" class="inp"></div>
+            <div class="input-group"><label class="lbl">Phone</label><input type="tel" id="broPhone" class="inp"></div>
+        </div>
+        <button class="btn-submit" id="btn-save-bro" onclick="saveBroker()">Save</button>
+        <div class="record-list" id="broker-list"></div>
+    </div></div></div>
+
+    <!-- 6. PENDING CARS -->
+    <div id="pending-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>Pending Cars</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Customer</label><input type="text" id="pendName" class="inp"></div>
+            <div class="input-group"><label class="lbl">Phone</label><input type="tel" id="pendPhone" class="inp"></div>
+        </div>
+        <div class="input-group"><label class="lbl">Address</label><input type="text" id="pendAddress" class="inp"></div>
+        <div class="input-group"><label class="lbl">Note</label><textarea id="pendNote" class="inp" rows="2"></textarea></div>
+        <button class="btn-submit" id="btn-save-pend" onclick="savePending()">Save</button>
+        <div class="record-list" id="pending-list"></div>
+    </div></div></div>
+
+    <!-- 7. SOLD CAR (PROFIT) -->
+    <div id="sold-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>Sold Car</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="section-break">Car Profit</div>
+        <div class="input-group"><label class="lbl">Car Name</label><input type="text" id="soldCarName" class="inp"></div>
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Buying</label><input type="number" id="soldBuyPrice" class="inp"></div>
+            <div class="input-group"><label class="lbl">Repair</label><input type="number" id="soldRepair" class="inp" value="0"></div>
+        </div>
+        <div class="input-group"><label class="lbl" style="color:var(--success)">Selling Price</label><input type="number" id="soldSellPrice" class="inp" style="border-color:var(--success)"></div>
+
+        <div class="section-break">Parties</div>
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Buyer Name</label><input type="text" id="soldBuyName" class="inp"></div>
+            <div class="input-group"><label class="lbl">Buyer Phone</label><input type="tel" id="soldBuyPhone" class="inp"></div>
+        </div>
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Seller Name</label><input type="text" id="soldSelName" class="inp"></div>
+            <div class="input-group"><label class="lbl">Seller Phone</label><input type="tel" id="soldSelPhone" class="inp"></div>
+        </div>
+        <button class="btn-submit" id="btn-save-sold" onclick="saveSold()">Save Record</button>
+        <div class="record-list" id="sold-list"></div>
+    </div></div></div>
+
+    <!-- 8. EXPENSES -->
+    <div id="expense-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>Daily Expenses</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Title</label><input type="text" id="expTitle" class="inp" placeholder="Tea, Bill, etc"></div>
+            <div class="input-group"><label class="lbl">Amount</label><input type="number" id="expAmount" class="inp"></div>
+        </div>
+        <div class="input-group"><label class="lbl">Date</label><input type="date" id="expDate" class="inp"></div>
+        <button class="btn-submit" onclick="saveExpense()">Add Expense</button>
+        <div class="record-list" id="expense-list"></div>
+    </div></div></div>
+
+    <!-- SELL CAR / EDIT AD -->
+    <div id="sell-modal" class="modal"><div class="modal-box"><div class="modal-header"><span id="form-title">Sell Car</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="input-group"><div class="upload-zone" onclick="document.getElementById('fileInp').click()"><i class="fas fa-camera"></i> Upload Photos</div><input type="file" id="fileInp" hidden multiple accept="image/*" onchange="handleFileSelect(this)"></div>
+        <div class="upload-zone" id="preview-area" style="margin-bottom:15px; border:none; padding:0;"></div>
+        <div class="input-group"><label class="lbl">Make & Model</label><input type="text" id="inpMake" class="inp"></div>
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">Price</label><input type="number" id="inpPrice" class="inp"></div>
+            <div class="input-group"><label class="lbl">Year</label><input type="number" id="inpYear" class="inp"></div>
+        </div>
+        <div class="grid-responsive" style="grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="input-group"><label class="lbl">KM</label><input type="number" id="inpKm" class="inp"></div>
+            <div class="input-group"><label class="lbl">Cond</label><select id="inpCond" class="inp"><option>Used</option><option>New</option></select></div>
+        </div>
+        <div class="input-group"><label class="lbl">Description</label><textarea id="inpDesc" class="inp" rows="3"></textarea></div>
+        <div class="input-group"><label class="lbl">Name</label><input type="text" id="inpName" class="inp"></div>
+        <div class="input-group"><label class="lbl">Phone</label><input type="tel" id="inpPhone" class="inp"></div>
+        <button class="btn-submit" id="btn-post-ad" onclick="submitAd()">Post Ad</button>
+    </div></div></div>
+
+    <!-- DETAIL MODAL -->
+    <div id="detail-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>Details</span><button class="close-btn" onclick="closeModals()">X</button></div>
+        <div id="slider" style="height:250px; background:black; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden;"></div>
+        <div style="padding:20px;">
+            <h2 id="dt-price" style="color:var(--primary)"></h2>
+            <h3 id="dt-title"></h3>
+            <span class="time-ago" id="dt-time"></span>
+            <p id="dt-desc" style="color:#ccc; margin-top:10px; line-height:1.5; font-size:14px;"></p>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <a id="btnCall" class="btn-submit" style="background:var(--success); text-align:center; text-decoration:none;">Call</a>
+                <button onclick="shareCurrentAd()" class="btn-submit" style="background:var(--share)">Share</button>
+            </div>
+        </div>
+    </div></div>
+
+    <!-- ADMIN MODAL -->
+    <div id="admin-modal" class="modal"><div class="modal-box" style="width:700px;"><div class="modal-header"><span style="color:var(--danger)">Admin Dashboard</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content">
+        <div class="admin-stats">
+            <div class="stat-card"><div class="stat-val" id="adm-profit" style="color:var(--success)">0</div><div class="stat-lbl">Total Profit</div></div>
+            <div class="stat-card"><div class="stat-val" id="adm-expense" style="color:var(--danger)">0</div><div class="stat-lbl">Expenses</div></div>
+            <div class="stat-card"><div class="stat-val" id="adm-net" style="color:var(--primary)">0</div><div class="stat-lbl">Net Income</div></div>
+            <div class="stat-card"><div class="stat-val" id="adm-stock">0</div><div class="stat-lbl">Stock Count</div></div>
+        </div>
+        <div class="input-group"><input type="text" id="admSearch" class="inp" placeholder="Search Inventory..." onkeyup="filterAdmin()"></div>
+        <div id="admin-list">Loading...</div>
+    </div></div></div>
+
+    <!-- MY ADS -->
+    <div id="my-ads-modal" class="modal"><div class="modal-box"><div class="modal-header"><span>My Ads</span><button class="close-btn" onclick="closeModals()">X</button></div><div class="form-content" id="my-ads-grid"></div></div></div>
+
+    <!-- MOBILE NAV -->
+    <div class="mobile-nav">
+        <button class="nav-icon active" onclick="goHome()"><i class="fas fa-home"></i> Home</button>
+        <button class="nav-icon" onclick="openMyAds()"><i class="far fa-heart"></i> Ads</button>
+        <button class="nav-icon" onclick="openSell()"><div class="nav-fab"><i class="fas fa-plus"></i></div> Sell</button>
+        <button class="nav-icon" onclick="openPurchaser()"><i class="fas fa-users"></i> Clients</button>
+        <button class="nav-icon" onclick="adminLogin()"><i class="far fa-user"></i> Admin</button>
+    </div>
+
+    <!-- FIREBASE & LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const app = initializeApp({ apiKey: "AIzaSyB0kF8KCc4EgtjYTzSYHuzGsujoc2qHFx4", authDomain: "al-rahim-motors.firebaseapp.com", projectId: "al-rahim-motors", storageBucket: "al-rahim-motors.appspot.com", messagingSenderId: "123456789", appId: "1:123456789:web:abcdef" });
+        const db = getFirestore(app);
+        const col = {
+            cars: collection(db, "cars"), pur: collection(db, "purchasers"), lease: collection(db, "leasing"),
+            inv: collection(db, "investors"), bro: collection(db, "brokers"), pend: collection(db, "pending_cars"),
+            sold: collection(db, "sold_cars"), exp: collection(db, "expenses"), sel: collection(db, "sellers")
+        };
+
+        let carsData = [], uploadImages = [], myPostedAds = JSON.parse(localStorage.getItem("my_posted_ads")||"[]");
+        let isEditing = false, editId = null, currentCarId = null;
+        let editPur=null, editLease=null, editInv=null, editBro=null, editPend=null, editSold=null, editSel=null;
+
+        // REALTIME CARS
+        onSnapshot(query(col.cars, orderBy("timestamp", "desc")), s => {
+            document.getElementById('loader').style.display='none';
+            carsData = []; s.forEach(d => carsData.push({id:d.id, ...d.data()}));
+            renderHome(carsData);
+            if(document.getElementById('admin-modal').classList.contains('active')) renderAdmin();
+        });
+
+        // --- SUBMIT AD ---
+        window.submitAd = async () => {
+            const make = v('inpMake'), price = v('inpPrice'), phone = v('inpPhone');
+            if(!make || !price || !phone || uploadImages.length===0) return alert("Fill required fields");
+            
+            const data = {
+                make, price, phone, year:v('inpYear'), km:v('inpKm'), cond:v('inpCond'), 
+                desc:v('inpDesc'), owner:v('inpName'), imgs: uploadImages, active:true, timestamp:Date.now()
+            };
+
+            try {
+                if(isEditing) { await updateDoc(doc(db,"cars",editId), data); alert("Updated!"); }
+                else { 
+                    const d = await addDoc(col.cars, data); 
+                    myPostedAds.push(d.id); localStorage.setItem("my_posted_ads",JSON.stringify(myPostedAds)); 
+                    alert("Posted!"); 
+                }
+                closeModals();
+            } catch(e){ alert("Error: "+e.message); }
+        }
+
+        // --- SOLD CAR LOGIC ---
+        window.saveSold = async () => {
+            const data = {
+                car: v('soldCarName'), buy: Number(v('soldBuyPrice')), repair: Number(v('soldRepair')), sell: Number(v('soldSellPrice')),
+                bName: v('soldBuyName'), bPhone: v('soldBuyPhone'), sName: v('soldSelName'), sPhone: v('soldSelPhone'),
+                timestamp: Date.now()
+            };
+            data.profit = data.sell - (data.buy + data.repair);
+            if(!data.car) return alert("Enter Car Name");
+            if(editSold) { await updateDoc(doc(db,"sold_cars",editSold), data); alert("Updated!"); editSold=null; }
+            else { await addDoc(col.sold, data); alert("Saved!"); }
+            vSet('soldCarName',''); vSet('soldBuyPrice',''); vSet('soldSellPrice','');
+        }
+
+        // --- SELLER LIST LOGIC ---
+        window.saveSeller = async () => {
+            const data = { name: v('selName'), phone: v('selPhone'), car: v('selCar'), demand: Number(v('selDemand')), timestamp: Date.now() };
+            if(!data.name) return alert("Enter Name");
+            if(editSel) { await updateDoc(doc(db,"sellers",editSel), data); alert("Updated!"); editSel=null; }
+            else { await addDoc(col.sel, data); alert("Saved!"); }
+            vSet('selName',''); vSet('selPhone',''); vSet('selCar',''); vSet('selDemand','');
+        }
+
+        // --- PURCHASER LOGIC ---
+        window.savePurchaser = async () => {
+            const data = { name: v('purName'), phone: v('purPhone'), date: v('purDate'), follow: v('purFollow'), note: v('purNote'), timestamp: Date.now() };
+            if(!data.name) return alert("Enter Name");
+            if(editPur) { await updateDoc(doc(db,"purchasers",editPur), data); alert("Updated!"); editPur=null; }
+            else { await addDoc(col.pur, data); alert("Saved!"); }
+            vSet('purName',''); vSet('purPhone','');
+        }
+
+        // --- EXPENSES ---
+        window.saveExpense = async () => {
+            const title = v('expTitle'), amount = Number(v('expAmount'));
+            if(!title || !amount) return;
+            await addDoc(col.exp, { title, amount, date:v('expDate'), timestamp:Date.now() });
+            alert("Added!"); vSet('expTitle',''); vSet('expAmount','');
+        }
+
+        // --- OTHER TOOLS LOGIC (Simplified for brevity) ---
+        window.saveLeasing = async () => { await addRec(col.lease, editLease, 'lease', {name:v('leaseName'), phone:v('leasePhone'), car:v('leaseCar'), note:v('leaseNote'), timestamp:Date.now()}); vSet('leaseName',''); }
+        window.saveInvestor = async () => { await addRec(col.inv, editInv, 'inv', {name:v('invName'), phone:v('invPhone'), car:v('invCar'), note:v('invNote'), timestamp:Date.now()}); vSet('invName',''); }
+        window.saveBroker = async () => { await addRec(col.bro, editBro, 'bro', {name:v('broName'), phone:v('broPhone'), timestamp:Date.now()}); vSet('broName',''); }
+        window.savePending = async () => { await addRec(col.pend, editPend, 'pend', {name:v('pendName'), phone:v('pendPhone'), address:v('pendAddress'), note:v('pendNote'), timestamp:Date.now()}); vSet('pendName',''); }
+
+        async function addRec(c, id, type, data) {
+            if(!data.name) return alert("Name required");
+            if(id) { await updateDoc(doc(db, c.id, id), data); alert("Updated!"); resetEdit(type); }
+            else { await addDoc(c, data); alert("Saved!"); }
+        }
+        function resetEdit(t) { if(t=='lease') editLease=null; if(t=='inv') editInv=null; if(t=='bro') editBro=null; if(t=='pend') editPend=null; }
+
+        // --- EDIT FUNCTIONS ---
+        window.editPurchaser = (id,n,p,d,f,no) => { editPur=id; vSet('purName',n); vSet('purPhone',p); vSet('purDate',d); vSet('purFollow',f); vSet('purNote',no); }
+        window.editSeller = (id,n,p,c,dm) => { editSel=id; vSet('selName',n); vSet('selPhone',p); vSet('selCar',c); vSet('selDemand',dm); }
+        window.editLeasing = (id,n,p,c,no) => { editLease=id; vSet('leaseName',n); vSet('leasePhone',p); vSet('leaseCar',c); vSet('leaseNote',no); }
+        window.editInvestor = (id,n,p,c,no) => { editInv=id; vSet('invName',n); vSet('invPhone',p); vSet('invCar',c); vSet('invNote',no); }
+        window.editBroker = (id,n,p) => { editBro=id; vSet('broName',n); vSet('broPhone',p); }
+        window.editPending = (id,n,p,a,no) => { editPend=id; vSet('pendName',n); vSet('pendPhone',p); vSet('pendAddress',a); vSet('pendNote',no); }
+
+        // --- RENDER RECORDS ---
+        onSnapshot(query(col.sold, orderBy("timestamp", "desc")), s => {
+            const l = document.getElementById('sold-list'); l.innerHTML="";
+            s.forEach(d => {
+                const v = d.data();
+                l.innerHTML += `<div class="record-card"><div class="rec-header"><span class="rec-name">${v.car}</span><span class="rec-date">${timeAgo(v.timestamp)}</span></div><div class="rec-profit">Profit: ${v.profit.toLocaleString()}</div><div class="rec-actions"><button class="btn-rec print" onclick="printReceipt('${v.bName}','${v.car}','${v.sell}','${new Date(v.timestamp).toDateString()}')"><i class="fas fa-print"></i></button><button class="btn-rec del" onclick="deleteDoc(doc(db,'sold_cars','${d.id}'))"><i class="fas fa-trash"></i></button></div></div>`;
+            });
+        });
+
+        onSnapshot(query(col.sel, orderBy("timestamp", "desc")), s => {
+            const l = document.getElementById('seller-list'); l.innerHTML="";
+            s.forEach(d => {
+                const v = d.data();
+                l.innerHTML += `<div class="record-card"><div class="rec-header"><span class="rec-name">${v.name}</span><span class="rec-date">${timeAgo(v.timestamp)}</span></div><a href="tel:${v.phone}" class="phone-link">${v.phone}</a><div class="rec-note">${v.car} - ${v.demand.toLocaleString()}</div><div class="rec-actions"><button class="btn-rec edit" onclick="editSeller('${d.id}','${v.name}','${v.phone}','${v.car}','${v.demand}')"><i class="fas fa-pencil-alt"></i></button><button class="btn-rec del" onclick="deleteDoc(doc(db,'sellers','${d.id}'))"><i class="fas fa-trash"></i></button></div></div>`;
+            });
+        });
+
+        onSnapshot(query(col.exp, orderBy("timestamp", "desc")), s => {
+            const l = document.getElementById('expense-list'); l.innerHTML="";
+            s.forEach(d => {
+                const v = d.data();
+                l.innerHTML += `<div class="record-card"><div class="rec-header"><span class="rec-name">${v.title}</span><span class="rec-loss">-${v.amount}</span></div><div style="font-size:10px; color:#666">${v.date}</div><button class="rec-actions btn-rec del" onclick="deleteDoc(doc(db,'expenses','${d.id}'))"><i class="fas fa-trash"></i></button></div>`;
+            });
+        });
+
+        onSnapshot(query(col.pur, orderBy("timestamp", "desc")), s => {
+            const l = document.getElementById('purchaser-list'); l.innerHTML="";
+            s.forEach(d => {
+                const v = d.data();
+                let extra = v.follow ? `Next: ${v.follow}` : '';
+                l.innerHTML += `<div class="record-card"><div class="rec-header"><span class="rec-name">${v.name}</span><span class="rec-date">${timeAgo(v.timestamp)}</span></div><a href="tel:${v.phone}" class="phone-link">${v.phone}</a><div style="font-size:12px; color:var(--accent)">${extra}</div><div class="rec-note">${v.note||''}</div><div class="rec-actions"><button class="btn-rec edit" onclick="editPurchaser('${d.id}','${v.name}','${v.phone}','${v.date}','${v.follow}','${v.note}')"><i class="fas fa-pencil-alt"></i></button><button class="btn-rec del" onclick="deleteDoc(doc(db,'purchasers','${d.id}'))"><i class="fas fa-trash"></i></button></div></div>`;
+            });
+        });
+
+        onSnapshot(query(col.lease, orderBy("timestamp", "desc")), s => renderGeneric(s, 'leasing-list', 'leasing', 'lease'));
+        onSnapshot(query(col.inv, orderBy("timestamp", "desc")), s => renderGeneric(s, 'investor-list', 'investors', 'inv'));
+        onSnapshot(query(col.bro, orderBy("timestamp", "desc")), s => renderGeneric(s, 'broker-list', 'brokers', 'bro'));
+        onSnapshot(query(col.pend, orderBy("timestamp", "desc")), s => renderGeneric(s, 'pending-list', 'pending_cars', 'pend'));
+
+        function renderGeneric(s, elId, colName, type) {
+            const l = document.getElementById(elId); l.innerHTML="";
+            s.forEach(d => {
+                const v = d.data();
+                let func = type=='lease' ? `editLeasing('${d.id}','${v.name}','${v.phone}','${v.car}','${v.note}')` : 
+                           type=='inv' ? `editInvestor('${d.id}','${v.name}','${v.phone}','${v.car}','${v.note}')` :
+                           type=='bro' ? `editBroker('${d.id}','${v.name}','${v.phone}')` :
+                           `editPending('${d.id}','${v.name}','${v.phone}','${v.address}','${v.note}')`;
+                
+                l.innerHTML += `<div class="record-card"><div class="rec-header"><span class="rec-name">${v.name}</span><span class="rec-date">${timeAgo(v.timestamp)}</span></div><a href="tel:${v.phone}" class="phone-link">${v.phone}</a><div class="rec-note">${v.note||v.car||''}</div><div class="rec-actions"><button class="btn-rec edit" onclick="${func}"><i class="fas fa-pencil-alt"></i></button><button class="btn-rec del" onclick="deleteDoc(doc(db,'${colName}','${d.id}'))"><i class="fas fa-trash"></i></button></div></div>`;
+            });
+        }
+
+        // --- RENDER HOME ---
+        window.renderHome = (data) => {
+            const g = document.getElementById('car-grid'); g.innerHTML = data.length ? "" : "No cars.";
+            data.forEach(c => {
+                if(!c.active) return;
+                g.innerHTML += `<div class="car-card" onclick="openDetail('${c.id}')"><div class="card-img-box"><div class="status-badge">Available</div><img src="${c.imgs[0]}"></div><div class="card-content"><div class="price">PKR ${Number(c.price).toLocaleString()}</div><div class="title">${c.make}</div><span class="time-ago">${timeAgo(c.timestamp)}</span><button onclick="event.stopPropagation(); printPoster('${c.id}')" style="font-size:10px; background:#eee; border:none; padding:3px 8px; border-radius:4px;">Print Poster</button></div></div>`;
+            });
+        }
+
+        // --- UTILS ---
+        function timeAgo(ts) {
+            const s = Math.floor((Date.now() - ts)/1000);
+            if(s<60) return "Just now";
+            const m = Math.floor(s/60); if(m<60) return `${m}m ago`;
+            const h = Math.floor(m/60); if(h<24) return `${h}h ago`;
+            return `${Math.floor(h/24)}d ago`;
+        }
+        function v(id){ return document.getElementById(id).value; }
+        function vSet(id,val){ document.getElementById(id).value=val; }
+        window.printReceipt = (bName, car, price, date) => {
+            const w = window.open('', '', 'width=600,height=600');
+            w.document.write(`<html><body><center><h1>AL RAHIM MOTORS</h1><p>Date: ${date}</p><hr></center><h3>Invoice</h3><p><b>Buyer:</b> ${bName}</p><p><b>Car:</b> ${car}</p><p><b>Amount:</b> PKR ${Number(price).toLocaleString()}</p><br><br><p>Signature: _____________</p></body></html>`);
+            w.print(); w.close();
+        }
+        window.printPoster = (id) => {
+            const c = carsData.find(x=>x.id===id);
+            const w = window.open('', '', 'width=800,height=1000');
+            w.document.write(`<html><body style="font-family:sans-serif; text-align:center; border:10px solid black; padding:20px;"><h1>FOR SALE</h1><img src="${c.imgs[0]}" style="width:100%; max-height:400px; object-fit:cover;"><h2>${c.make} (${c.year})</h2><h1>PKR ${Number(c.price).toLocaleString()}</h1><h3>Call: ${c.phone}</h3><p>${c.desc}</p></body></html>`);
+            w.print(); w.close();
+        }
+        window.handleFileSelect = (inp) => {
+            Array.from(inp.files).forEach(f => {
+                const r = new FileReader();
+                r.onload=e=>{
+                    const i=new Image(); i.src=e.target.result;
+                    i.onload=()=>{
+                        const c=document.createElement('canvas'); const x=c.getContext('2d');
+                        const s=600/i.width; c.width=600; c.height=i.height*s;
+                        x.drawImage(i,0,0,c.width,c.height);
+                        const d=c.toDataURL('image/jpeg',0.5);
+                        uploadImages.push(d);
+                        document.getElementById('preview-area').innerHTML+=`<img src="${d}" class="thumb-preview">`;
+                    }
+                }; r.readAsDataURL(f);
+            });
+        }
+        window.showSuggestions = (inp) => {
+            const val = inp.value.toLowerCase();
+            const box = document.getElementById('suggestion-box');
+            box.style.display = val.length ? 'block' : 'none';
+            box.innerHTML = '';
+            
+            const matches = carsData.filter(c => c.make.toLowerCase().includes(val) && c.active);
+            matches.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'sugg-item';
+                div.innerHTML = `<div>${c.make}</div><div>PKR ${Number(c.price).toLocaleString()}</div>`;
+                div.onclick = () => { inp.value = c.make; box.style.display = 'none'; openDetail(c.id); };
+                box.appendChild(div);
+            });
+        }
+        window.openDetail = (id) => {
+            currentCarId = id; const c = carsData.find(x=>x.id===id);
+            document.getElementById('detail-modal').classList.add('active');
+            document.getElementById('dt-price').innerText = "PKR "+Number(c.price).toLocaleString();
+            document.getElementById('dt-title').innerText = c.make;
+            document.getElementById('dt-time').innerText = "Listed " + timeAgo(c.timestamp);
+            document.getElementById('dt-desc').innerText = c.desc;
+            document.getElementById('btnCall').href = "tel:"+c.phone;
+            document.getElementById('slider').innerHTML = `<img src="${c.imgs[0]}" style="width:100%; height:100%; object-fit:contain">`;
+        }
+        window.shareCurrentAd = async () => {
+            const c = carsData.find(x=>x.id===currentCarId);
+            const text = `${c.make}\nPrice: ${c.price}\n${c.desc}`;
+            if(navigator.share) {
+                try {
+                    const blob = await (await fetch(c.imgs[0])).blob();
+                    const file = new File([blob], "car.jpg", {type:blob.type});
+                    navigator.share({title:c.make, text, files:[file]});
+                } catch(e){ navigator.share({title:c.make, text}); }
+            } else { window.open(`https://wa.me/?text=${encodeURIComponent(text)}`); }
+        }
+
+        // Nav Handlers
+        window.goHome = ()=>closeModals();
+        window.closeModals = ()=>document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));
+        window.openSell = ()=>{ closeModals(); document.getElementById('sell-modal').classList.add('active'); }
+        window.openPurchaser = ()=>document.getElementById('purchaser-modal').classList.add('active');
+        window.openSeller = ()=>document.getElementById('seller-modal').classList.add('active');
+        window.openLeasing = ()=>document.getElementById('leasing-modal').classList.add('active');
+        window.openInvestor = ()=>document.getElementById('investor-modal').classList.add('active');
+        window.openBroker = ()=>document.getElementById('broker-modal').classList.add('active');
+        window.openPending = ()=>document.getElementById('pending-modal').classList.add('active');
+        window.openSold = ()=>document.getElementById('sold-modal').classList.add('active');
+        window.openExpense = ()=>document.getElementById('expense-modal').classList.add('active');
+        window.filterByBrand = (b) => { document.getElementById('searchInp').value=b; window.filterCars(); }
+        window.filterCars = () => { const q=document.getElementById('searchInp').value.toLowerCase(); renderHome(carsData.filter(c=>c.make.toLowerCase().includes(q))); }
+        window.adminLogin = async () => {
+            if(prompt("Pass")!=="Azan@0305") return;
+            document.getElementById('admin-modal').classList.add('active');
+            const soldSnap = await getDocs(col.sold);
+            const expSnap = await getDocs(col.exp);
+            let totalProfit = 0, totalExp = 0;
+            soldSnap.forEach(d => totalProfit += (d.data().profit || 0));
+            expSnap.forEach(d => totalExp += (d.data().amount || 0));
+            document.getElementById('adm-profit').innerText = totalProfit.toLocaleString();
+            document.getElementById('adm-expense').innerText = totalExp.toLocaleString();
+            document.getElementById('adm-net').innerText = (totalProfit - totalExp).toLocaleString();
+            document.getElementById('adm-stock').innerText = carsData.filter(c=>c.active).length;
+            const l = document.getElementById('admin-list'); l.innerHTML="";
+            carsData.forEach(c => { l.innerHTML += `<div class="admin-table-row"><div style="display:flex; gap:10px; align-items:center"><img src="${c.imgs[0]}" style="width:40px; height:40px; border-radius:4px;"><div>${c.make}</div></div><button class="btn-admin" onclick="deleteDoc(doc(db,'cars','${c.id}'))" style="background:var(--danger)">Del</button></div>`; });
+        }
+
+        window.deleteDoc = deleteDoc; window.doc = doc; window.db = db;
+    </script>
+</body>
+</html>
